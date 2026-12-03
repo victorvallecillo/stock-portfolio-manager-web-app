@@ -1,6 +1,6 @@
 # Stock Portfolio Manager
 
-A Flask and SQLite practice app for tracking a simulated stock portfolio. It includes account registration, quote lookup, buy/sell flows, cash balance, transaction history, and CSV export.
+A Flask and SQLite practice app for a simulated stock portfolio. Register, look up supported sample tickers, buy and sell simulated shares, add practice cash, review transaction history, and export it as CSV.
 
 ## Run locally
 
@@ -8,21 +8,20 @@ A Flask and SQLite practice app for tracking a simulated stock portfolio. It inc
 python -m venv .venv
 source .venv/bin/activate  # Windows: .venv\\Scripts\\activate
 pip install -r requirements.txt
-export API_KEY="your-IEX-Cloud-key"  # PowerShell: $env:API_KEY="your-key"
-export SECRET_KEY="a-long-random-value"  # Set a stable value outside local demos
+export SECRET_KEY="a-long-random-value"  # PowerShell: $env:SECRET_KEY="a-long-random-value"
 flask --app app run
 ```
 
-The quote, buy, sell, and portfolio valuation features need a valid IEX Cloud API key and network access. They return a clear unavailable result when the provider cannot answer. The checked-in `finance.db` is retained as project data; do not store real financial or account information in this demo.
+Open http://127.0.0.1:5000 and create a demo account. The supported sample symbols are `AAPL`, `AMZN`, `GOOGL`, `MSFT`, and `NVDA`. Their fixed sample prices make the buy/sell flow work without a market-data API account. **These values are fictional examples, not live or historical market data.** All balances and trades are simulated; do not enter real financial or account information.
 
 ## Features
 
-- Password-hashed accounts and server-side sessions.
-- CSRF protection for every state-changing form; logout uses POST.
-- Input validation for stock symbols, share counts, and cash amounts.
-- Transaction history export with spreadsheet formula protection.
-- Tests for account flows, session protection, helpers, and CSV export.
+- Account registration and password-hashed credentials.
+- CSRF protection for state-changing forms and POST-only logout.
+- Input validation and atomic buy/sell transactions.
+- Per-user transaction history with CSV formula-injection protection.
+- Tests for account flows, security checks, sample quotes, trades, and CSV export.
 
 Run tests with `pytest -q`. GitHub Actions runs the same checks on pushes and pull requests.
 
-This is a learning project, not financial advice or a trading service. The public source and architecture are available on GitHub; the former course deployment is offline.
+This is an educational project, not financial advice or a trading service. The former course deployment is offline; run the project locally to try the interface.

@@ -1,13 +1,14 @@
 {% extends "layout.html" %}
 
-{% block title %}
-Quote
-{% endblock %}
+{% block title %}Quote{% endblock %}
 
 {% block main %}
+<h1>Find a sample quote</h1>
+<p>Try AAPL, AMZN, GOOGL, MSFT, or NVDA.</p>
 <form action="/quote" method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <input autocomplete="off" autofocus class="form-control mx-auto w-auto" name="symbol" placeholder="Symbol" type="text">
+    <label class="visually-hidden" for="symbol">Stock symbol</label>
+    <input id="symbol" autocomplete="off" autofocus class="form-control mx-auto w-auto" name="symbol" placeholder="For example, AAPL" type="text" required>
     <button class="btn btn-primary mt-3" type="submit">Get Quote</button>
 </form>
 {% endblock %}

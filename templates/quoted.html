@@ -1,9 +1,10 @@
 {% extends "layout.html" %}
 
-{% block title %}
-Quote
-{% endblock %}
+{% block title %}Sample quote{% endblock %}
 
 {% block main %}
-<h2>A share of {{ quote["name"] }} ({{ quote["symbol"] }}) costs {{ quote["price"] | usd }}</h2>
+<h1>{{ quote["name"] }} ({{ quote["symbol"] }})</h1>
+<p class="fs-4">Sample price: {{ quote["price"] | usd }}</p>
+<p>Fictional practice value. It is not a current market quote.</p>
+<a class="btn btn-outline-primary" href="{{ url_for('buy') }}">Practice a buy</a>
 {% endblock %}

@@ -33,6 +33,7 @@
       </div>
     </div>
   </nav>
+  <div class="container pt-3"><div class="alert alert-info text-center" role="note">Demo prices are fixed examples, not live market data. Trades and balances are simulated.</div></div>
   {% with messages = get_flashed_messages() %}{% if messages %}<div class="container pt-3"><div class="alert alert-primary text-center" role="status">{{ messages|join(' ') }}</div></div>{% endif %}{% endwith %}
   <main class="container py-5 text-center">{% block main %}{% endblock %}</main>
 </body>

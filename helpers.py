@@ -1,10 +1,19 @@
 import math
-import os
 import re
 from functools import wraps
 
-import requests
 from flask import redirect, render_template, session
+
+
+# Fixed classroom values keep the app runnable without a market-data account.
+# They are intentionally synthetic and must never be presented as live prices.
+DEMO_QUOTES = {
+    "AAPL": {"name": "Apple Inc.", "price": 100.00},
+    "AMZN": {"name": "Amazon.com, Inc.", "price": 150.00},
+    "GOOGL": {"name": "Alphabet Inc.", "price": 125.00},
+    "MSFT": {"name": "Microsoft Corporation", "price": 200.00},
+    "NVDA": {"name": "NVIDIA Corporation", "price": 120.00},
+}
 
 
 def apology(message, code=400):
@@ -21,27 +30,16 @@ def login_required(f):
 
 
 def lookup(symbol):
-    """Return a quote or None when configuration, network, or provider data is unavailable."""
+    """Return a clearly synthetic demo quote for a supported ticker."""
     normalized = (symbol or "").strip().upper()
-    api_key = os.environ.get("API_KEY", "").strip()
-    if not api_key or not re.fullmatch(r"[A-Z][A-Z0-9.-]{0,9}", normalized):
+    if not re.fullmatch(r"[A-Z][A-Z0-9.-]{0,9}", normalized):
         return None
-    url = f"https://api.iex.cloud/v1/data/core/quote/{normalized}"
-    try:
-        response = requests.get(url, params={"token": api_key}, timeout=5)
-        response.raise_for_status()
-        data = response.json()
-        if not isinstance(data, list) or not data or not isinstance(data[0], dict):
-            return None
-        quote = data[0]
-        price = float(quote.get("latestPrice"))
-        name = quote.get("companyName")
-        returned_symbol = quote.get("symbol", normalized)
-        if not name or not math.isfinite(price) or price <= 0:
-            return None
-        return {"name": str(name), "price": price, "symbol": str(returned_symbol).upper()}
-    except (requests.RequestException, ValueError, TypeError, KeyError):
+
+    quote = DEMO_QUOTES.get(normalized)
+    if quote is None or not math.isfinite(quote["price"]) or quote["price"] <= 0:
         return None
+
+    return {**quote, "symbol": normalized, "source": "demo"}
 
 
 def usd(value):
