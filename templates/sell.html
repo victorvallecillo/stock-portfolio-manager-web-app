@@ -6,6 +6,7 @@ Sell
 
 {% block main %}
 <form action="/sell" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <select class="form-control mx-auto w-auto" name="symbol">
         {% for row in symbols %}
             <option value="{{ row.symbol }}">{{ row.symbol }}</option>

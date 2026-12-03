@@ -1,44 +1,28 @@
-# Stock Portfolio Manager | CS50 Finance
+# Stock Portfolio Manager
 
-# 📌 Project Overview
-A dynamic web application that allows users to manage a simulated investment portfolio. Users can "buy" and "sell" stocks in real-time using the IEX API, track their transaction history, and view their current balance.
+A Flask and SQLite practice app for tracking a simulated stock portfolio. It includes account registration, quote lookup, buy/sell flows, cash balance, transaction history, and CSV export.
 
-# 🛠️ Tech Stack
-- Backend: Python & Flask 
+## Run locally
 
-- Database: SQL (SQLite) for user data and transaction history 
+```bash
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\\Scripts\\activate
+pip install -r requirements.txt
+export API_KEY="your-IEX-Cloud-key"  # PowerShell: $env:API_KEY="your-key"
+export SECRET_KEY="a-long-random-value"  # Set a stable value outside local demos
+flask --app app run
+```
 
-- Frontend: HTML5, CSS3, Bootstrap
+The quote, buy, sell, and portfolio valuation features need a valid IEX Cloud API key and network access. They return a clear unavailable result when the provider cannot answer. The checked-in `finance.db` is retained as project data; do not store real financial or account information in this demo.
 
-- API: Integrated IEX Cloud API for real-time market data
+## Features
 
-# 🚀 Key Features
-- Real-time Quotes: Instant access to current stock prices.
+- Password-hashed accounts and server-side sessions.
+- CSRF protection for every state-changing form; logout uses POST.
+- Input validation for stock symbols, share counts, and cash amounts.
+- Transaction history export with spreadsheet formula protection.
+- Tests for account flows, session protection, helpers, and CSV export.
 
-- Portfolio Management: Automatic calculation of total asset value plus cash balance.
+Run tests with `pytest -q`. GitHub Actions runs the same checks on pushes and pull requests.
 
-- Transaction Logs: Detailed history of all trades performed by the user.
-
-- Security: Password hashing and session management.
-
-# ⚙️ Installation & Setup
-1. Clone the repository.
-
-2. Install dependencies: pip install -r requirements.json.
-
-3. Set your API Key: export API_KEY=your_key_here.
-
-4. Run the application: flask run.
-# Screenshots
-
-<img width="1402" height="886" alt="Captura de pantalla 2026-03-11 a las 15 24 21" src="https://github.com/user-attachments/assets/b0abd7c0-3015-4879-b6bf-ec3508993f25" />
-
-<img width="1404" height="873" alt="Captura de pantalla 2026-03-11 a las 15 27 34" src="https://github.com/user-attachments/assets/9d1353bf-47bc-46f8-9a6a-a4c8d4f7937c" />
-
-# Technical Note
-Following course completion, the live deployment server is offline. The full source code and architecture are available on GitHub for technical review.
-
- 
-
-
-
+This is a learning project, not financial advice or a trading service. The public source and architecture are available on GitHub; the former course deployment is offline.

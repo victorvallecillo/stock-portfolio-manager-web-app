@@ -6,6 +6,7 @@ Register
 
 {% block main %}
 <form action="/register" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input autocomplete="off" autofocus class="form-control mx-auto w-auto" name="username" placeholder="Username" type="text">
     <input class="form-control mx-auto w-auto mt-3" name="password" placeholder="Password" type="password">
     <input class="form-control mx-auto w-auto mt-3" name="confirmation" placeholder="Confirm Password" type="password">

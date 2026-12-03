@@ -5,6 +5,7 @@ Portfolio
 {% endblock %}
 
 {% block main %}
+{% if valuation_incomplete %}<div class="alert alert-warning" role="status">Some live prices could not be loaded, so the portfolio total is incomplete.</div>{% endif %}
     <h2>Your Portfolio</h2>
 
     <table class="table table-striped">
