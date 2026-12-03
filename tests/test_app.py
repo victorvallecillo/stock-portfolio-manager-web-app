@@ -36,7 +36,7 @@ def signed_in(client):
     assert response.status_code == 302
 
 def test_helpers_render_errors_and_reject_missing_api_key(monkeypatch):
-    with module.app.app_context():
+    with module.app.test_request_context("/"):
         assert module.apology("A useful message", 400)[1] == 400
     monkeypatch.delenv("API_KEY", raising=False)
     assert module.lookup("AAPL") is None
