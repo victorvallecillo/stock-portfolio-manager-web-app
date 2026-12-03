@@ -1,4 +1,3 @@
-cs50>=4.0,<5
 Flask>=3.0,<4
 Flask-Session>=0.8,<1
 requests>=2.31,<3

@@ -4,7 +4,9 @@ import io
 import math
 import os
 import secrets
-from cs50 import SQL
+import sqlite3
+from contextlib import closing, contextmanager
+from pathlib import Path
 from flask import Flask, Response, abort, flash, redirect, render_template, request, session
 from flask_session import Session
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -12,6 +14,47 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.exceptions import default_exceptions, HTTPException
 
 from helpers import apology, login_required, lookup, usd
+
+
+class Database:
+    """Small SQLite helper with dict rows and explicit transaction support."""
+    def __init__(self, path):
+        self.path = Path(path)
+        if not self.path.exists():
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            with closing(sqlite3.connect(self.path)) as connection:
+                connection.executescript(Path(__file__).with_name("schema.sql").read_text())
+
+    def execute(self, statement, *parameters):
+        with closing(sqlite3.connect(self.path, timeout=5)) as connection:
+            connection.row_factory = sqlite3.Row
+            connection.execute("PRAGMA foreign_keys = ON")
+            with connection:
+                cursor = connection.execute(statement, parameters)
+                if cursor.description:
+                    return [dict(row) for row in cursor.fetchall()]
+                return cursor.lastrowid or cursor.rowcount
+
+    @contextmanager
+    def transaction(self):
+        with closing(sqlite3.connect(self.path, timeout=5)) as connection:
+            connection.row_factory = sqlite3.Row
+            connection.execute("PRAGMA foreign_keys = ON")
+            try:
+                connection.execute("BEGIN IMMEDIATE")
+                yield connection
+                connection.commit()
+            except BaseException:
+                connection.rollback()
+                raise
+
+
+class InsufficientCash(Exception):
+    pass
+
+
+class InsufficientShares(Exception):
+    pass
 
 
 app = Flask(__name__)
@@ -49,7 +92,7 @@ app.config["SESSION_PERMANENT"] = False
 app.config["SESSION_TYPE"] = "filesystem"
 Session(app)
 
-db = SQL("sqlite:///finance.db")
+db = Database(Path(__file__).with_name("finance.db"))
 
 
 
@@ -123,17 +166,20 @@ def buy():
         cost = price * shares
 
         user_id = session["user_id"]
-        cash = db.execute("SELECT cash FROM users WHERE id = ?", user_id)[0]["cash"]
-
-        if cost > cash:
+        try:
+            with db.transaction() as connection:
+                update = connection.execute(
+                    "UPDATE users SET cash = cash - ? WHERE id = ? AND cash >= ?",
+                    (cost, user_id, cost),
+                )
+                if update.rowcount != 1:
+                    raise InsufficientCash
+                connection.execute("""
+                    INSERT INTO transactions (user_id, symbol, shares, price)
+                    VALUES (?, ?, ?, ?)
+                """, (user_id, symbol, shares, price))
+        except InsufficientCash:
             return apology("not enough cash", 400)
-
-        db.execute("UPDATE users SET cash = cash - ? WHERE id = ?", cost, user_id)
-
-        db.execute("""
-            INSERT INTO transactions (user_id, symbol, shares, price)
-            VALUES (?, ?, ?, ?)
-        """, user_id, symbol.upper(), shares, price)
 
         flash("Bought!")
         return redirect("/")
@@ -284,28 +330,27 @@ def sell():
         if shares <= 0:
             return apology("invalid shares", 400)
 
-        total = db.execute("""
-            SELECT SUM(shares) AS total
-            FROM transactions
-            WHERE user_id = ? AND symbol = ?
-        """, user_id, symbol)[0]["total"]
-
-        if total is None or shares > total:
-            return apology("too many shares", 400)
-
         quote = lookup(symbol)
         if quote is None:
             return apology("could not get stock price", 400)
 
         price = quote["price"]
         cash_add = price * shares
-
-        db.execute("UPDATE users SET cash = cash + ? WHERE id = ?", cash_add, user_id)
-
-        db.execute("""
-            INSERT INTO transactions (user_id, symbol, shares, price)
-            VALUES (?, ?, ?, ?)
-        """, user_id, symbol, -shares, price)
+        try:
+            with db.transaction() as connection:
+                total = connection.execute("""
+                    SELECT SUM(shares) AS total FROM transactions
+                    WHERE user_id = ? AND symbol = ?
+                """, (user_id, symbol)).fetchone()["total"]
+                if total is None or shares > total:
+                    raise InsufficientShares
+                connection.execute("UPDATE users SET cash = cash + ? WHERE id = ?", (cash_add, user_id))
+                connection.execute("""
+                    INSERT INTO transactions (user_id, symbol, shares, price)
+                    VALUES (?, ?, ?, ?)
+                """, (user_id, symbol, -shares, price))
+        except InsufficientShares:
+            return apology("too many shares", 400)
 
         flash("Sold!")
         return redirect("/")

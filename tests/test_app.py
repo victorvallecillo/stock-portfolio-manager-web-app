@@ -16,8 +16,7 @@ def client(tmp_path, monkeypatch):
     connection.executescript((APP_DIR / "schema.sql").read_text())
     connection.commit()
     connection.close()
-    from cs50 import SQL
-    monkeypatch.setattr(module, "db", SQL(f"sqlite:///{database_path}"))
+    monkeypatch.setattr(module, "db", module.Database(database_path))
     module.app.config.update(TESTING=True, SECRET_KEY="test-secret")
     with module.app.test_client() as client:
         yield client
