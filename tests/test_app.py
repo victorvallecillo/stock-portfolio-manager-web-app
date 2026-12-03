@@ -1,10 +1,13 @@
 import importlib.util
 import pathlib
 import sqlite3
+import sys
 
 import pytest
 
 APP_DIR = pathlib.Path(__file__).resolve().parents[1]
+# Import sibling modules exactly as the application does when run from its root.
+sys.path.insert(0, str(APP_DIR))
 spec = importlib.util.spec_from_file_location("portfolio_app", APP_DIR / "app.py")
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
